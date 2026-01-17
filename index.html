@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Studniówka</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: #ffe6f0;
+            overflow: hidden;
+        }
+
+        #container {
+            text-align: center;
+            z-index: 3;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            font-size: 24px;
+            padding: 15px 40px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+        }
+
+        #yesBtn {
+            background-color: #ff4d6d;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        #noBtn {
+            background-color: #ccc;
+        }
+
+        #videoContainer {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: black;
+            color: white;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            font-size: 24px;
+            z-index: 3;
+        }
+
+        a {
+            color: #ff4d6d;
+            font-size: 32px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        /* ❤️ SERDUSZKA */
+        .heart {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: red;
+            transform: rotate(45deg);
+            animation: explode 1.5s ease-out forwards;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: red;
+            border-radius: 50%;
+        }
+
+        .heart::before {
+            top: -10px;
+            left: 0;
+        }
+
+        .heart::after {
+            left: -10px;
+            top: 0;
+        }
+
+        @keyframes explode {
+            to {
+                transform: translate(var(--x), var(--y)) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        /* 💕 SPADAJĄCE SERDUSZKA */
+        .falling-heart {
+            position: fixed;
+            top: -30px;
+            width: 15px;
+            height: 15px;
+            background: pink;
+            transform: rotate(45deg);
+            animation: fall linear forwards;
+            opacity: 0.8;
+        }
+
+        .falling-heart::before,
+        .falling-heart::after {
+            content: "";
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: pink;
+            border-radius: 50%;
+        }
+
+        .falling-heart::before {
+            top: -7px;
+            left: 0;
+        }
+
+        .falling-heart::after {
+            left: -7px;
+            top: 0;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(45deg);
+                opacity: 0;
+            }
+        }
+
+        /* 💖 NAPIS */
+        #loveText {
+            display: none;
+            position: fixed;
+            top: 15%;
+            font-size: 64px;
+            color: #ff4d6d;
+            animation: pulse 1s infinite;
+            z-index: 3;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <h1>Czy pójdziesz ze mną na studniówkę? 💃🕺</h1>
+    <button id="yesBtn">TAK</button>
+    <button id="noBtn">NIE</button>
+</div>
+
+<div id="videoContainer">
+    <div id="loveText">KOCHAM CIĘ ❤️</div>
+    <p>💖 Super! Kliknij poniżej 💖</p>
+    <a href="7db94b98-f3db-4c71-9b5b-cee1c62846ec.mp4" target="_blank">
+        ▶ Odtwórz filmik
+    </a>
+</div>
+
+<script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const container = document.getElementById("container");
+    const videoContainer = document.getElementById("videoContainer");
+    const loveText = document.getElementById("loveText");
+
+    let scale = 1;
+
+    noBtn.addEventListener("click", () => {
+        scale += 0.5;
+        yesBtn.style.transform = `scale(${scale})`;
+
+        if (scale >= 8) {
+            yesBtn.style.position = "fixed";
+            yesBtn.style.inset = "0";
+            yesBtn.style.fontSize = "60px";
+            yesBtn.style.borderRadius = "0";
+        }
+    });
+
+    yesBtn.addEventListener("click", () => {
+        container.style.display = "none";
+        videoContainer.style.display = "flex";
+        loveText.style.display = "block";
+        heartExplosion();
+        startFallingHearts();
+    });
+
+    function heartExplosion() {
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+
+        for (let i = 0; i < 50; i++) {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+
+            const angle = Math.random() * 2 * Math.PI;
+            const distance = Math.random() * 350;
+
+            heart.style.left = centerX + "px";
+            heart.style.top = centerY + "px";
+            heart.style.setProperty("--x", Math.cos(angle) * distance + "px");
+            heart.style.setProperty("--y", Math.sin(angle) * distance + "px");
+
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1500);
+        }
+    }
+
+    function startFallingHearts() {
+        setInterval(() => {
+            const heart = document.createElement("div");
+            heart.classList.add("falling-heart");
+
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (4 + Math.random() * 3) + "s";
+
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 7000);
+        }, 300);
+    }
+</script>
+
+</body>
+</html>
